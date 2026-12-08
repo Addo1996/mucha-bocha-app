@@ -14,9 +14,13 @@ import { Route as ClienteRouteImport } from './routes/_cliente'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ClienteCarritoRouteImport } from './routes/_cliente/carrito'
 import { Route as ClienteInicioRouteImport } from './routes/_cliente/inicio'
+import { Route as ClienteNotificacionesRouteImport } from './routes/_cliente/notificaciones'
+import { Route as ClientePagosRouteImport } from './routes/_cliente/pagos'
+import { Route as ClientePerfilRouteImport } from './routes/_cliente/perfil'
 import { Route as ClienteReservarRouteImport } from './routes/_cliente/reservar'
 import { Route as ClienteReservasRouteImport } from './routes/_cliente/reservas'
 import { Route as ClienteTiendaRouteImport } from './routes/_cliente/tienda'
+import { Route as ClientePagarPagoIdRouteImport } from './routes/_cliente/pagar.$pagoId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,6 +46,21 @@ const ClienteInicioRoute = ClienteInicioRouteImport.update({
   path: '/inicio',
   getParentRoute: () => ClienteRoute,
 } as any)
+const ClienteNotificacionesRoute = ClienteNotificacionesRouteImport.update({
+  id: '/notificaciones',
+  path: '/notificaciones',
+  getParentRoute: () => ClienteRoute,
+} as any)
+const ClientePagosRoute = ClientePagosRouteImport.update({
+  id: '/pagos',
+  path: '/pagos',
+  getParentRoute: () => ClienteRoute,
+} as any)
+const ClientePerfilRoute = ClientePerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => ClienteRoute,
+} as any)
 const ClienteReservarRoute = ClienteReservarRouteImport.update({
   id: '/reservar',
   path: '/reservar',
@@ -57,24 +76,37 @@ const ClienteTiendaRoute = ClienteTiendaRouteImport.update({
   path: '/tienda',
   getParentRoute: () => ClienteRoute,
 } as any)
+const ClientePagarPagoIdRoute = ClientePagarPagoIdRouteImport.update({
+  id: '/pagar/$pagoId',
+  path: '/pagar/$pagoId',
+  getParentRoute: () => ClienteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/carrito': typeof ClienteCarritoRoute
   '/inicio': typeof ClienteInicioRoute
+  '/notificaciones': typeof ClienteNotificacionesRoute
+  '/pagos': typeof ClientePagosRoute
+  '/perfil': typeof ClientePerfilRoute
   '/reservar': typeof ClienteReservarRoute
   '/reservas': typeof ClienteReservasRoute
   '/tienda': typeof ClienteTiendaRoute
+  '/pagar/$pagoId': typeof ClientePagarPagoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/carrito': typeof ClienteCarritoRoute
   '/inicio': typeof ClienteInicioRoute
+  '/notificaciones': typeof ClienteNotificacionesRoute
+  '/pagos': typeof ClientePagosRoute
+  '/perfil': typeof ClientePerfilRoute
   '/reservar': typeof ClienteReservarRoute
   '/reservas': typeof ClienteReservasRoute
   '/tienda': typeof ClienteTiendaRoute
+  '/pagar/$pagoId': typeof ClientePagarPagoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -83,9 +115,13 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/_cliente/carrito': typeof ClienteCarritoRoute
   '/_cliente/inicio': typeof ClienteInicioRoute
+  '/_cliente/notificaciones': typeof ClienteNotificacionesRoute
+  '/_cliente/pagos': typeof ClientePagosRoute
+  '/_cliente/perfil': typeof ClientePerfilRoute
   '/_cliente/reservar': typeof ClienteReservarRoute
   '/_cliente/reservas': typeof ClienteReservasRoute
   '/_cliente/tienda': typeof ClienteTiendaRoute
+  '/_cliente/pagar/$pagoId': typeof ClientePagarPagoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -94,18 +130,26 @@ export interface FileRouteTypes {
     | '/admin'
     | '/carrito'
     | '/inicio'
+    | '/notificaciones'
+    | '/pagos'
+    | '/perfil'
     | '/reservar'
     | '/reservas'
     | '/tienda'
+    | '/pagar/$pagoId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/carrito'
     | '/inicio'
+    | '/notificaciones'
+    | '/pagos'
+    | '/perfil'
     | '/reservar'
     | '/reservas'
     | '/tienda'
+    | '/pagar/$pagoId'
   id:
     | '__root__'
     | '/'
@@ -113,9 +157,13 @@ export interface FileRouteTypes {
     | '/admin'
     | '/_cliente/carrito'
     | '/_cliente/inicio'
+    | '/_cliente/notificaciones'
+    | '/_cliente/pagos'
+    | '/_cliente/perfil'
     | '/_cliente/reservar'
     | '/_cliente/reservas'
     | '/_cliente/tienda'
+    | '/_cliente/pagar/$pagoId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -161,6 +209,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClienteInicioRouteImport
       parentRoute: typeof ClienteRoute
     }
+    '/_cliente/notificaciones': {
+      id: '/_cliente/notificaciones'
+      path: '/notificaciones'
+      fullPath: '/notificaciones'
+      preLoaderRoute: typeof ClienteNotificacionesRouteImport
+      parentRoute: typeof ClienteRoute
+    }
+    '/_cliente/pagos': {
+      id: '/_cliente/pagos'
+      path: '/pagos'
+      fullPath: '/pagos'
+      preLoaderRoute: typeof ClientePagosRouteImport
+      parentRoute: typeof ClienteRoute
+    }
+    '/_cliente/perfil': {
+      id: '/_cliente/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof ClientePerfilRouteImport
+      parentRoute: typeof ClienteRoute
+    }
     '/_cliente/reservar': {
       id: '/_cliente/reservar'
       path: '/reservar'
@@ -182,23 +251,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClienteTiendaRouteImport
       parentRoute: typeof ClienteRoute
     }
+    '/_cliente/pagar/$pagoId': {
+      id: '/_cliente/pagar/$pagoId'
+      path: '/pagar/$pagoId'
+      fullPath: '/pagar/$pagoId'
+      preLoaderRoute: typeof ClientePagarPagoIdRouteImport
+      parentRoute: typeof ClienteRoute
+    }
   }
 }
 
 interface ClienteRouteChildren {
   ClienteCarritoRoute: typeof ClienteCarritoRoute
   ClienteInicioRoute: typeof ClienteInicioRoute
+  ClienteNotificacionesRoute: typeof ClienteNotificacionesRoute
+  ClientePagosRoute: typeof ClientePagosRoute
+  ClientePerfilRoute: typeof ClientePerfilRoute
   ClienteReservarRoute: typeof ClienteReservarRoute
   ClienteReservasRoute: typeof ClienteReservasRoute
   ClienteTiendaRoute: typeof ClienteTiendaRoute
+  ClientePagarPagoIdRoute: typeof ClientePagarPagoIdRoute
 }
 
 const ClienteRouteChildren: ClienteRouteChildren = {
   ClienteCarritoRoute: ClienteCarritoRoute,
   ClienteInicioRoute: ClienteInicioRoute,
+  ClienteNotificacionesRoute: ClienteNotificacionesRoute,
+  ClientePagosRoute: ClientePagosRoute,
+  ClientePerfilRoute: ClientePerfilRoute,
   ClienteReservarRoute: ClienteReservarRoute,
   ClienteReservasRoute: ClienteReservasRoute,
   ClienteTiendaRoute: ClienteTiendaRoute,
+  ClientePagarPagoIdRoute: ClientePagarPagoIdRoute,
 }
 
 const ClienteRouteWithChildren =
