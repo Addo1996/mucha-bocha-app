@@ -10,33 +10,118 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ClienteRouteImport } from './routes/_cliente'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ClienteCarritoRouteImport } from './routes/_cliente/carrito'
+import { Route as ClienteInicioRouteImport } from './routes/_cliente/inicio'
+import { Route as ClienteReservarRouteImport } from './routes/_cliente/reservar'
+import { Route as ClienteReservasRouteImport } from './routes/_cliente/reservas'
+import { Route as ClienteTiendaRouteImport } from './routes/_cliente/tienda'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClienteRoute = ClienteRouteImport.update({
+  id: '/_cliente',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClienteCarritoRoute = ClienteCarritoRouteImport.update({
+  id: '/carrito',
+  path: '/carrito',
+  getParentRoute: () => ClienteRoute,
+} as any)
+const ClienteInicioRoute = ClienteInicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
+  getParentRoute: () => ClienteRoute,
+} as any)
+const ClienteReservarRoute = ClienteReservarRouteImport.update({
+  id: '/reservar',
+  path: '/reservar',
+  getParentRoute: () => ClienteRoute,
+} as any)
+const ClienteReservasRoute = ClienteReservasRouteImport.update({
+  id: '/reservas',
+  path: '/reservas',
+  getParentRoute: () => ClienteRoute,
+} as any)
+const ClienteTiendaRoute = ClienteTiendaRouteImport.update({
+  id: '/tienda',
+  path: '/tienda',
+  getParentRoute: () => ClienteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/carrito': typeof ClienteCarritoRoute
+  '/inicio': typeof ClienteInicioRoute
+  '/reservar': typeof ClienteReservarRoute
+  '/reservas': typeof ClienteReservasRoute
+  '/tienda': typeof ClienteTiendaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/carrito': typeof ClienteCarritoRoute
+  '/inicio': typeof ClienteInicioRoute
+  '/reservar': typeof ClienteReservarRoute
+  '/reservas': typeof ClienteReservasRoute
+  '/tienda': typeof ClienteTiendaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_cliente': typeof ClienteRouteWithChildren
+  '/admin': typeof AdminRoute
+  '/_cliente/carrito': typeof ClienteCarritoRoute
+  '/_cliente/inicio': typeof ClienteInicioRoute
+  '/_cliente/reservar': typeof ClienteReservarRoute
+  '/_cliente/reservas': typeof ClienteReservasRoute
+  '/_cliente/tienda': typeof ClienteTiendaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/carrito'
+    | '/inicio'
+    | '/reservar'
+    | '/reservas'
+    | '/tienda'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/carrito'
+    | '/inicio'
+    | '/reservar'
+    | '/reservas'
+    | '/tienda'
+  id:
+    | '__root__'
+    | '/'
+    | '/_cliente'
+    | '/admin'
+    | '/_cliente/carrito'
+    | '/_cliente/inicio'
+    | '/_cliente/reservar'
+    | '/_cliente/reservas'
+    | '/_cliente/tienda'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ClienteRoute: typeof ClienteRouteWithChildren
+  AdminRoute: typeof AdminRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +133,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_cliente': {
+      id: '/_cliente'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ClienteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_cliente/carrito': {
+      id: '/_cliente/carrito'
+      path: '/carrito'
+      fullPath: '/carrito'
+      preLoaderRoute: typeof ClienteCarritoRouteImport
+      parentRoute: typeof ClienteRoute
+    }
+    '/_cliente/inicio': {
+      id: '/_cliente/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof ClienteInicioRouteImport
+      parentRoute: typeof ClienteRoute
+    }
+    '/_cliente/reservar': {
+      id: '/_cliente/reservar'
+      path: '/reservar'
+      fullPath: '/reservar'
+      preLoaderRoute: typeof ClienteReservarRouteImport
+      parentRoute: typeof ClienteRoute
+    }
+    '/_cliente/reservas': {
+      id: '/_cliente/reservas'
+      path: '/reservas'
+      fullPath: '/reservas'
+      preLoaderRoute: typeof ClienteReservasRouteImport
+      parentRoute: typeof ClienteRoute
+    }
+    '/_cliente/tienda': {
+      id: '/_cliente/tienda'
+      path: '/tienda'
+      fullPath: '/tienda'
+      preLoaderRoute: typeof ClienteTiendaRouteImport
+      parentRoute: typeof ClienteRoute
+    }
   }
 }
 
+interface ClienteRouteChildren {
+  ClienteCarritoRoute: typeof ClienteCarritoRoute
+  ClienteInicioRoute: typeof ClienteInicioRoute
+  ClienteReservarRoute: typeof ClienteReservarRoute
+  ClienteReservasRoute: typeof ClienteReservasRoute
+  ClienteTiendaRoute: typeof ClienteTiendaRoute
+}
+
+const ClienteRouteChildren: ClienteRouteChildren = {
+  ClienteCarritoRoute: ClienteCarritoRoute,
+  ClienteInicioRoute: ClienteInicioRoute,
+  ClienteReservarRoute: ClienteReservarRoute,
+  ClienteReservasRoute: ClienteReservasRoute,
+  ClienteTiendaRoute: ClienteTiendaRoute,
+}
+
+const ClienteRouteWithChildren =
+  ClienteRoute._addFileChildren(ClienteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ClienteRoute: ClienteRouteWithChildren,
+  AdminRoute: AdminRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

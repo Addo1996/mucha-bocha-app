@@ -21,6 +21,7 @@ import {
 } from "@/servicios/almacenamiento";
 import { mantenimiento } from "@/servicios/reservas";
 import type { Resultado } from "@/servicios/resultado";
+import { toast } from "sonner";
 import type { Datos, Usuario } from "@/tipos";
 
 // Datos vacíos que se usan mientras se lee LocalStorage (y durante el render del servidor).
@@ -164,4 +165,19 @@ export function useUsuarioActual(): Usuario {
   const { usuario } = useDatos();
   if (!usuario) throw new Error("No hay una sesión iniciada");
   return usuario;
+}
+
+// Ejecuta una operación y muestra el aviso correspondiente: el mensaje de éxito
+// indicado o el error que devolvió la validación.
+export function useAccion() {
+  const { ejecutar } = useDatos();
+  return useCallback(
+    <T,>(operacion: (datos: Datos) => Resultado<T>, mensajeExito?: string): Resultado<T> => {
+      const resultado = ejecutar(operacion);
+      if (!resultado.ok) toast.error(resultado.error);
+      else if (mensajeExito) toast.success(mensajeExito);
+      return resultado;
+    },
+    [ejecutar],
+  );
 }

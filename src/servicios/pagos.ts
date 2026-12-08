@@ -1,5 +1,5 @@
 import { formatearMoneda } from "@/lib/formato";
-import type { Configuracion, Datos, MetodoPago } from "@/tipos";
+import type { Configuracion, Datos, MetodoPago, Pago } from "@/tipos";
 import { conNotificacion } from "./notificaciones";
 import { exito, fallo, type Resultado } from "./resultado";
 import { devolverStock } from "./tienda";
@@ -117,4 +117,11 @@ export function actualizarConfiguracion(datos: Datos, cambios: Partial<Configura
     return fallo("El stock mínimo debe ser un número entero igual o mayor a cero.");
   }
   return exito({ ...datos, configuracion }, null);
+}
+
+// Estado que se muestra al cliente y al administrador. Un pago "pendiente" puede
+// estar "por pagar" (sin comprobante) o "en revisión" (ya enviado por el cliente).
+export function estadoVisiblePago(pago: Pago): string {
+  if (pago.estado !== "pendiente") return pago.estado;
+  return pago.metodo === null ? "por-pagar" : "en-revision";
 }
