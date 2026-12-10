@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Prototype architecture
+- Keep business operations in browser-independent `src/servicios` modules and persistence in its storage adapter, so future clients can reuse the rules.
+- Place administrator screens under the `admin` layout and share payment review controls, so reservation and payment decisions use the same operations.

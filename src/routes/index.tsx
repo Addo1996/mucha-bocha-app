@@ -25,6 +25,7 @@ export const Route = createFileRoute("/")({
       "Reserva tu cancha de fútbol",
       "Reserva canchas de fútbol, compra en la tienda deportiva y gestiona tus pagos en ReservaGol.",
       false,
+      IMAGENES.hero,
     ),
   component: PantallaAcceso,
 });
@@ -32,9 +33,18 @@ export const Route = createFileRoute("/")({
 type Vista = "ingresar" | "registro" | "recuperar";
 
 const TITULOS: Record<Vista, { titulo: string; descripcion: string }> = {
-  ingresar: { titulo: "Inicia sesión", descripcion: "Entra para reservar tu cancha o administrar el negocio." },
-  registro: { titulo: "Crea tu cuenta", descripcion: "Regístrate como cliente para empezar a reservar." },
-  recuperar: { titulo: "Recupera tu contraseña", descripcion: "Escribe tu correo y define una contraseña nueva." },
+  ingresar: {
+    titulo: "Inicia sesión",
+    descripcion: "Entra para reservar tu cancha o administrar el negocio.",
+  },
+  registro: {
+    titulo: "Crea tu cuenta",
+    descripcion: "Regístrate como cliente para empezar a reservar.",
+  },
+  recuperar: {
+    titulo: "Recupera tu contraseña",
+    descripcion: "Escribe tu correo y define una contraseña nueva.",
+  },
 };
 
 // Pantalla inicial: ingresar, registrarse y recuperar la contraseña.
@@ -135,7 +145,8 @@ function PantallaAcceso() {
               <CalendarCheck className="size-5 text-primary" /> Horarios disponibles en tiempo real
             </li>
             <li className="flex items-center gap-2">
-              <ShoppingBag className="size-5 text-primary" /> Tienda con bebidas, snacks y artículos deportivos
+              <ShoppingBag className="size-5 text-primary" /> Tienda con bebidas, snacks y artículos
+              deportivos
             </li>
             <li className="flex items-center gap-2">
               <ShieldCheck className="size-5 text-primary" /> Pagos revisados por el administrador
@@ -156,20 +167,21 @@ function PantallaAcceso() {
                 <p className="mb-1.5 text-sm font-medium">Perfil</p>
                 <div className="grid grid-cols-2 gap-2">
                   {perfiles.map((p) => (
-                    <button
+                    <Button
                       key={p.rol}
                       type="button"
                       onClick={() => elegirPerfil(p.rol)}
                       aria-pressed={perfil === p.rol}
+                      variant="outline"
                       className={cn(
-                        "flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-3 text-sm font-semibold transition-colors",
+                        "h-auto flex items-center justify-center gap-2 rounded-xl border-2 px-3 py-3 text-sm font-semibold transition-colors",
                         perfil === p.rol
                           ? "border-primary bg-primary/12 text-accent-foreground"
                           : "border-border bg-card text-muted-foreground hover:border-primary/50",
                       )}
                     >
                       <p.icono className="size-5" /> {p.etiqueta}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -190,14 +202,27 @@ function PantallaAcceso() {
                 value={contrasena}
                 onChange={(e) => setContrasena(e.target.value)}
               />
-              <Button type="submit" size="lg" className="w-full text-base font-bold" disabled={!listo}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full text-base font-bold"
+                disabled={!listo}
+              >
                 Ingresar
               </Button>
               <div className="flex flex-wrap justify-between gap-2 text-sm">
-                <button type="button" className="font-semibold text-accent-foreground hover:underline" onClick={() => setVista("recuperar")}>
+                <button
+                  type="button"
+                  className="font-semibold text-accent-foreground hover:underline"
+                  onClick={() => setVista("recuperar")}
+                >
                   Olvidé mi contraseña
                 </button>
-                <button type="button" className="font-semibold text-accent-foreground hover:underline" onClick={() => setVista("registro")}>
+                <button
+                  type="button"
+                  className="font-semibold text-accent-foreground hover:underline"
+                  onClick={() => setVista("registro")}
+                >
                   Crear una cuenta
                 </button>
               </div>
@@ -205,7 +230,9 @@ function PantallaAcceso() {
               {/* Credenciales de demostración para probar los dos perfiles */}
               <div className="tarjeta p-4">
                 <p className="text-sm font-bold">Credenciales de demostración</p>
-                <p className="text-xs text-muted-foreground">Toca una para rellenar el formulario.</p>
+                <p className="text-xs text-muted-foreground">
+                  Toca una para rellenar el formulario.
+                </p>
                 <div className="mt-3 space-y-2">
                   {perfiles.map((p) => (
                     <button
@@ -230,17 +257,60 @@ function PantallaAcceso() {
 
           {vista === "registro" ? (
             <form onSubmit={alRegistrar} className="mt-6 space-y-4">
-              <Campo etiqueta="Nombres y apellidos" id="reg-nombre" autoComplete="name" value={registro.nombre} onChange={(e) => setRegistro({ ...registro, nombre: e.target.value })} />
-              <Campo etiqueta="Correo electrónico" id="reg-correo" type="email" autoComplete="email" value={registro.correo} onChange={(e) => setRegistro({ ...registro, correo: e.target.value })} />
-              <Campo etiqueta="Número de teléfono" id="reg-telefono" type="tel" autoComplete="tel" value={registro.telefono} onChange={(e) => setRegistro({ ...registro, telefono: e.target.value })} />
+              <Campo
+                etiqueta="Nombres y apellidos"
+                id="reg-nombre"
+                autoComplete="name"
+                value={registro.nombre}
+                onChange={(e) => setRegistro({ ...registro, nombre: e.target.value })}
+              />
+              <Campo
+                etiqueta="Correo electrónico"
+                id="reg-correo"
+                type="email"
+                autoComplete="email"
+                value={registro.correo}
+                onChange={(e) => setRegistro({ ...registro, correo: e.target.value })}
+              />
+              <Campo
+                etiqueta="Número de teléfono"
+                id="reg-telefono"
+                type="tel"
+                autoComplete="tel"
+                value={registro.telefono}
+                onChange={(e) => setRegistro({ ...registro, telefono: e.target.value })}
+              />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Campo etiqueta="Contraseña" id="reg-contrasena" type="password" autoComplete="new-password" value={registro.contrasena} onChange={(e) => setRegistro({ ...registro, contrasena: e.target.value })} />
-                <Campo etiqueta="Confirmar contraseña" id="reg-confirmar" type="password" autoComplete="new-password" value={registro.confirmar} onChange={(e) => setRegistro({ ...registro, confirmar: e.target.value })} />
+                <Campo
+                  etiqueta="Contraseña"
+                  id="reg-contrasena"
+                  type="password"
+                  autoComplete="new-password"
+                  value={registro.contrasena}
+                  onChange={(e) => setRegistro({ ...registro, contrasena: e.target.value })}
+                />
+                <Campo
+                  etiqueta="Confirmar contraseña"
+                  id="reg-confirmar"
+                  type="password"
+                  autoComplete="new-password"
+                  value={registro.confirmar}
+                  onChange={(e) => setRegistro({ ...registro, confirmar: e.target.value })}
+                />
               </div>
-              <Button type="submit" size="lg" className="w-full text-base font-bold" disabled={!listo}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full text-base font-bold"
+                disabled={!listo}
+              >
                 Registrarme
               </Button>
-              <button type="button" className="text-sm font-semibold text-accent-foreground hover:underline" onClick={() => setVista("ingresar")}>
+              <button
+                type="button"
+                className="text-sm font-semibold text-accent-foreground hover:underline"
+                onClick={() => setVista("ingresar")}
+              >
                 Ya tengo una cuenta
               </button>
             </form>
@@ -259,13 +329,33 @@ function PantallaAcceso() {
               {correoVerificado ? (
                 <>
                   <p className="rounded-xl bg-accent px-3 py-2 text-sm text-accent-foreground">
-                    Cuenta encontrada. Como es un prototipo no se envía un correo: define aquí tu nueva contraseña.
+                    Cuenta encontrada. Como es un prototipo no se envía un correo: define aquí tu
+                    nueva contraseña.
                   </p>
-                  <Campo etiqueta="Nueva contraseña" id="rec-nueva" type="password" autoComplete="new-password" value={nueva} onChange={(e) => setNueva(e.target.value)} />
-                  <Campo etiqueta="Confirmar contraseña" id="rec-confirmar" type="password" autoComplete="new-password" value={confirmarNueva} onChange={(e) => setConfirmarNueva(e.target.value)} />
+                  <Campo
+                    etiqueta="Nueva contraseña"
+                    id="rec-nueva"
+                    type="password"
+                    autoComplete="new-password"
+                    value={nueva}
+                    onChange={(e) => setNueva(e.target.value)}
+                  />
+                  <Campo
+                    etiqueta="Confirmar contraseña"
+                    id="rec-confirmar"
+                    type="password"
+                    autoComplete="new-password"
+                    value={confirmarNueva}
+                    onChange={(e) => setConfirmarNueva(e.target.value)}
+                  />
                 </>
               ) : null}
-              <Button type="submit" size="lg" className="w-full text-base font-bold" disabled={!listo}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full text-base font-bold"
+                disabled={!listo}
+              >
                 {correoVerificado ? "Guardar contraseña" : "Continuar"}
               </Button>
               <button

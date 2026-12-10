@@ -1,0 +1,248 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Plus, Pencil, Trash2, Package, Save } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { EncabezadoPagina, EstadoVacio } from "@/componentes/Bloques";
+import { Campo } from "@/componentes/Campo";
+import { Selector } from "@/componentes/admin/Selector";
+import { useAccion, useDatos } from "@/contexto/DatosContexto";
+import { IMAGENES } from "@/datos/imagenes";
+import { cabecera } from "@/lib/cabecera";
+import { formatearMoneda } from "@/lib/formato";
+import { guardarProducto, eliminarProducto, type EntradaProducto } from "@/servicios/tienda";
+import type { Producto } from "@/tipos";
+
+export const Route = createFileRoute("/admin/productos")({
+  head: () =>
+    cabecera(
+      "Gestión de productos",
+      "Agrega, edita o elimina productos, precios e imágenes de la tienda.",
+    ),
+  component: ProductosAdmin,
+});
+const NUEVO: EntradaProducto = {
+  id: null,
+  nombre: "",
+  descripcion: "",
+  categoria: "Bebidas",
+  precio: 1,
+  stock: 0,
+  imagen: IMAGENES.agua,
+};
+
+// El catálogo se comparte con la tienda del cliente; el historial de compras se conserva al eliminar.
+function ProductosAdmin() {
+  const { datos } = useDatos();
+  const accion = useAccion();
+  const [busqueda, setBusqueda] = useState("");
+  const [entrada, setEntrada] = useState<EntradaProducto | null>(null);
+  const [borrar, setBorrar] = useState<Producto | null>(null);
+  const productos = datos.productos.filter((p) =>
+    p.nombre.toLowerCase().includes(busqueda.toLowerCase()),
+  );
+  function guardar(e: FormEvent) {
+    e.preventDefault();
+    if (!entrada) return;
+    const r = accion((d) => guardarProducto(d, entrada), "Producto guardado.");
+    if (r.ok) setEntrada(null);
+  }
+  return (
+    <div>
+      <EncabezadoPagina
+        titulo="Gestión de productos"
+        descripcion={`${datos.productos.length} productos en el catálogo`}
+      >
+        <Button onClick={() => setEntrada({ ...NUEVO })}>
+          <Plus />
+          Agregar producto
+        </Button>
+      </EncabezadoPagina>
+      <div className="mb-5 max-w-md">
+        <Campo
+          id="buscar-producto"
+          etiqueta="Buscar producto"
+          value={busqueda}
+          onChange={(e) => setBusqueda(e.target.value)}
+        />
+      </div>
+      {productos.length === 0 ? (
+        <EstadoVacio
+          icono={Package}
+          titulo="Sin productos"
+          descripcion="Agrega un producto o cambia la búsqueda."
+        />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {productos.map((p) => (
+            <article key={p.id} className="tarjeta overflow-hidden">
+              <img
+                src={p.imagen}
+                alt={p.nombre}
+                className="aspect-[4/3] w-full bg-muted object-contain"
+              />
+              <div className="p-4">
+                <p className="text-xs font-semibold uppercase text-muted-foreground">
+                  {p.categoria}
+                </p>
+                <h2 className="mt-1 text-xl font-bold">{p.nombre}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{p.descripcion}</p>
+                <div className="mt-3 flex justify-between gap-2">
+                  <p className="font-bold">
+                    {formatearMoneda(p.precio, datos.configuracion.moneda)}
+                  </p>
+                  <p className="text-sm">Stock: {p.stock}</p>
+                </div>
+                <div className="mt-4 flex gap-2">
+                  <Button variant="outline" className="flex-1" onClick={() => setEntrada({ ...p })}>
+                    <Pencil />
+                    Editar
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    title={`Eliminar ${p.nombre}`}
+                    aria-label={`Eliminar ${p.nombre}`}
+                    className="text-destructive"
+                    onClick={() => setBorrar(p)}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      <Dialog
+        open={entrada !== null}
+        onOpenChange={(a) => {
+          if (!a) setEntrada(null);
+        }}
+      >
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{entrada?.id ? "Editar producto" : "Agregar producto"}</DialogTitle>
+            <DialogDescription>Datos y precios de demostración en USD.</DialogDescription>
+          </DialogHeader>
+          {entrada ? (
+            <form onSubmit={guardar} className="space-y-4">
+              <Campo
+                id="producto-nombre"
+                etiqueta="Nombre"
+                required
+                value={entrada.nombre}
+                onChange={(e) => setEntrada({ ...entrada, nombre: e.target.value })}
+              />
+              <div>
+                <Label htmlFor="producto-descripcion">Descripción</Label>
+                <Textarea
+                  id="producto-descripcion"
+                  required
+                  value={entrada.descripcion}
+                  onChange={(e) => setEntrada({ ...entrada, descripcion: e.target.value })}
+                  className="mt-1.5"
+                />
+              </div>
+              <Campo
+                id="producto-categoria"
+                etiqueta="Categoría"
+                required
+                value={entrada.categoria}
+                onChange={(e) => setEntrada({ ...entrada, categoria: e.target.value })}
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <Campo
+                  id="producto-precio"
+                  etiqueta="Precio (USD)"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  required
+                  value={entrada.precio}
+                  onChange={(e) => setEntrada({ ...entrada, precio: Number(e.target.value) })}
+                />
+                <Campo
+                  id="producto-stock"
+                  etiqueta="Stock"
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={entrada.stock}
+                  onChange={(e) => setEntrada({ ...entrada, stock: Number(e.target.value) })}
+                />
+              </div>
+              <Selector
+                id="producto-foto"
+                etiqueta="Fotografía"
+                value={entrada.imagen}
+                onChange={(e) => setEntrada({ ...entrada, imagen: e.target.value })}
+              >
+                {Object.entries(IMAGENES)
+                  .filter(([clave]) => !clave.startsWith("cancha") && clave !== "hero")
+                  .map(([clave, url]) => (
+                    <option key={clave} value={url}>
+                      {clave.charAt(0).toUpperCase() + clave.slice(1)}
+                    </option>
+                  ))}
+              </Selector>
+              <img
+                src={entrada.imagen}
+                alt="Fotografía seleccionada"
+                className="mx-auto h-24 object-contain"
+              />
+              <DialogFooter>
+                <Button type="submit">
+                  <Save />
+                  Guardar producto
+                </Button>
+              </DialogFooter>
+            </form>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={borrar !== null}
+        onOpenChange={(a) => {
+          if (!a) setBorrar(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Eliminar producto</DialogTitle>
+            <DialogDescription>
+              ¿Eliminar {borrar?.nombre} de la tienda y los carritos? Las compras anteriores se
+              conservarán.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBorrar(null)}>
+              Volver
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (!borrar) return;
+                const r = accion((d) => eliminarProducto(d, borrar.id), "Producto eliminado.");
+                if (r.ok) setBorrar(null);
+              }}
+            >
+              <Trash2 />
+              Eliminar producto
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

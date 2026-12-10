@@ -10,7 +10,7 @@ import { cabecera } from "@/lib/cabecera";
 import { claveFecha, formatearFecha, formatearMoneda, rangoHora } from "@/lib/formato";
 
 export const Route = createFileRoute("/_cliente/inicio")({
-  head: () => cabecera("Inicio", "Tu panel principal de ReservaGol."),
+  head: () => cabecera("Inicio", "Tu panel principal de ReservaGol.", true, IMAGENES.hero),
   component: PantallaInicio,
 });
 
