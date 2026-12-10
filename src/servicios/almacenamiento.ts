@@ -5,7 +5,7 @@ import type { Datos } from "@/tipos";
 // a la API REST (o por AsyncStorage en React Native).
 
 // Al cambiar la estructura de los datos se sube la versión y se regeneran los datos de demostración.
-export const VERSION_DATOS = 1;
+export const VERSION_DATOS = 3;
 const CLAVE_DATOS = "reservagol:datos";
 const CLAVE_SESION = "reservagol:sesion";
 

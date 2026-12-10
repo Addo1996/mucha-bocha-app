@@ -199,6 +199,7 @@ export interface EntradaProducto {
   descripcion: string;
   categoria: string;
   precio: number;
+  costoAdquisicion: number;
   stock: number;
   imagen: string;
 }
@@ -215,18 +216,22 @@ export function guardarProducto(
   if (!Number.isFinite(entrada.precio) || entrada.precio <= 0) {
     return fallo("El precio debe ser mayor a cero.");
   }
+  if (!Number.isFinite(entrada.costoAdquisicion) || entrada.costoAdquisicion < 0) {
+  return fallo("El costo de adquisición no puede ser negativo.");
+}
   if (!Number.isInteger(entrada.stock) || entrada.stock < 0) {
     return fallo("El stock debe ser un número entero igual o mayor a cero.");
   }
 
   const base = {
-    nombre,
-    descripcion: entrada.descripcion.trim(),
-    categoria: entrada.categoria.trim(),
-    precio: entrada.precio,
-    stock: entrada.stock,
-    imagen: entrada.imagen,
-  };
+  nombre,
+  descripcion: entrada.descripcion.trim(),
+  categoria: entrada.categoria.trim(),
+  precio: entrada.precio,
+  costoAdquisicion: entrada.costoAdquisicion,
+  stock: entrada.stock,
+  imagen: entrada.imagen,
+};
 
   if (entrada.id === null) {
     const producto: Producto = { id: generarId("pro"), ...base };

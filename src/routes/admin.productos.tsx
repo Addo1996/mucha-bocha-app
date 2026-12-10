@@ -21,6 +21,7 @@ import { cabecera } from "@/lib/cabecera";
 import { formatearMoneda } from "@/lib/formato";
 import { guardarProducto, eliminarProducto, type EntradaProducto } from "@/servicios/tienda";
 import type { Producto } from "@/tipos";
+import { comprimirImagen } from "@/lib/imagenes";
 
 export const Route = createFileRoute("/admin/productos")({
   head: () =>
@@ -36,6 +37,7 @@ const NUEVO: EntradaProducto = {
   descripcion: "",
   categoria: "Bebidas",
   precio: 1,
+  costoAdquisicion: 0,
   stock: 0,
   imagen: IMAGENES.agua,
 };
@@ -46,6 +48,7 @@ function ProductosAdmin() {
   const accion = useAccion();
   const [busqueda, setBusqueda] = useState("");
   const [entrada, setEntrada] = useState<EntradaProducto | null>(null);
+  const [errorImagen, setErrorImagen] = useState<string | null>(null);
   const [borrar, setBorrar] = useState<Producto | null>(null);
   const productos = datos.productos.filter((p) =>
     p.nombre.toLowerCase().includes(busqueda.toLowerCase()),
@@ -96,9 +99,19 @@ function ProductosAdmin() {
                 </p>
                 <h2 className="mt-1 text-xl font-bold">{p.nombre}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{p.descripcion}</p>
-                <div className="mt-3 flex justify-between gap-2">
+                <div className="mt-3 space-y-1">
                   <p className="font-bold">
-                    {formatearMoneda(p.precio, datos.configuracion.moneda)}
+                    Precio de venta: {formatearMoneda(p.precio, datos.configuracion.moneda)}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Costo: {formatearMoneda(p.costoAdquisicion, datos.configuracion.moneda)}
+                  </p>
+                  <p className="text-sm font-semibold text-green-600">
+                    Ganancia por unidad:{" "}
+                    {formatearMoneda(
+                      p.precio - p.costoAdquisicion,
+                      datos.configuracion.moneda,
+                    )}
                   </p>
                   <p className="text-sm">Stock: {p.stock}</p>
                 </div>
@@ -162,8 +175,20 @@ function ProductosAdmin() {
               />
               <div className="grid grid-cols-2 gap-3">
                 <Campo
+                  id="producto-costo"
+                  etiqueta="Costo de adquisición (USD)"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  value={entrada.costoAdquisicion}
+                  onChange={(e) =>
+                    setEntrada({ ...entrada, costoAdquisicion: Number(e.target.value) })
+                  }
+                />
+                <Campo
                   id="producto-precio"
-                  etiqueta="Precio (USD)"
+                  etiqueta="Precio de venta (USD)"
                   type="number"
                   step="0.01"
                   min="0.01"
@@ -196,6 +221,44 @@ function ProductosAdmin() {
                     </option>
                   ))}
               </Selector>
+              <div className="space-y-2">
+                <Label htmlFor="producto-subir-imagen">
+                  O subir fotografía desde tu computadora
+                </Label>
+                <input
+                  id="producto-subir-imagen"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="w-full rounded-md border p-2 text-sm"
+                  onChange={async (e) => {
+                    const archivo = e.target.files?.[0];
+                    if (!archivo) return;
+
+                    setErrorImagen(null);
+
+                    if (archivo.size > 5 * 1024 * 1024) {
+                      setErrorImagen("La imagen no debe superar los 5 MB.");
+                      e.target.value = "";
+                      return;
+                    }
+
+                    try {
+                      const imagenComprimida = await comprimirImagen(archivo);
+                      setEntrada((actual) =>
+                        actual ? { ...actual, imagen: imagenComprimida } : actual,
+                      );
+                    } catch {
+                      setErrorImagen("No se pudo procesar la fotografía.");
+                    }
+
+                    e.target.value = "";
+                  }}
+                />
+
+                {errorImagen && (
+                  <p className="text-sm text-destructive">{errorImagen}</p>
+                )}
+              </div>
               <img
                 src={entrada.imagen}
                 alt="Fotografía seleccionada"

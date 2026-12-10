@@ -53,15 +53,18 @@ export interface Reserva {
   creadaEn: string;
 }
 
+
 export interface Producto {
   id: string;
   nombre: string;
   descripcion: string;
   categoria: string;
+  costoAdquisicion: number;
   precio: number;
   stock: number;
   imagen: string;
 }
+
 
 export interface ItemCarrito {
   productoId: string;

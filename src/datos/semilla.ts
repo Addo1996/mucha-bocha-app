@@ -106,13 +106,15 @@ export function crearDatosIniciales(ahora: Date): Datos {
     return { id: `hor-${hora}`, hora, activo: hora !== "13:00" };
   });
 
+
   const productos: Producto[] = [
     {
       id: "pro-agua",
       nombre: "Agua 600 ml",
       descripcion: "Botella de agua sin gas, bien fría.",
       categoria: "Bebidas",
-      precio: 1,
+      precio: 0.75,
+      costoAdquisicion: 0.30,
       stock: 48,
       imagen: IMAGENES.agua,
     },
@@ -121,7 +123,8 @@ export function crearDatosIniciales(ahora: Date): Datos {
       nombre: "Bebida hidratante",
       descripcion: "Repone sales y energía después del partido.",
       categoria: "Bebidas",
-      precio: 2,
+      precio: 1.50,
+      costoAdquisicion: 0.85,
       stock: 30,
       imagen: IMAGENES.hidratante,
     },
@@ -130,7 +133,8 @@ export function crearDatosIniciales(ahora: Date): Datos {
       nombre: "Gaseosa en lata",
       descripcion: "Lata de 355 ml servida con hielo.",
       categoria: "Bebidas",
-      precio: 1.5,
+      precio: 1.25,
+      costoAdquisicion: 0.65,
       stock: 4,
       imagen: IMAGENES.gaseosa,
     },
@@ -139,7 +143,8 @@ export function crearDatosIniciales(ahora: Date): Datos {
       nombre: "Papas fritas",
       descripcion: "Funda individual de papas crocantes.",
       categoria: "Snacks",
-      precio: 1.25,
+      precio: 0.90,
+      costoAdquisicion: 0.45,
       stock: 22,
       imagen: IMAGENES.snack,
     },
@@ -148,7 +153,8 @@ export function crearDatosIniciales(ahora: Date): Datos {
       nombre: "Barra energética",
       descripcion: "Avena, frutos secos y miel.",
       categoria: "Snacks",
-      precio: 1.75,
+      precio: 1.25,
+      costoAdquisicion: 0.60,
       stock: 3,
       imagen: IMAGENES.barra,
     },
@@ -157,7 +163,8 @@ export function crearDatosIniciales(ahora: Date): Datos {
       nombre: "Balón de fútbol N.º 5",
       descripcion: "Balón cosido para césped sintético.",
       categoria: "Deportes",
-      precio: 24,
+      precio: 18.00,
+      costoAdquisicion: 10.00,
       stock: 8,
       imagen: IMAGENES.balon,
     },
@@ -166,7 +173,8 @@ export function crearDatosIniciales(ahora: Date): Datos {
       nombre: "Canilleras",
       descripcion: "Par de canilleras ligeras con ajuste elástico.",
       categoria: "Deportes",
-      precio: 12,
+      precio: 10.00,
+      costoAdquisicion: 5.00,
       stock: 10,
       imagen: IMAGENES.canilleras,
     },
@@ -175,11 +183,13 @@ export function crearDatosIniciales(ahora: Date): Datos {
       nombre: "Medias deportivas",
       descripcion: "Medias largas de fútbol, talla única.",
       categoria: "Deportes",
-      precio: 6,
+      precio: 5.00,
+      costoAdquisicion: 2.00,
       stock: 15,
       imagen: IMAGENES.medias,
     },
   ];
+
 
   const reservas: Reserva[] = [];
   const pedidos: Pedido[] = [];
