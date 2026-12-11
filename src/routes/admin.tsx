@@ -1,3 +1,4 @@
+
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import {
   LayoutDashboard,
@@ -8,6 +9,7 @@ import {
   Wallet,
   BarChart3,
   ClipboardList,
+  Users,
 } from "lucide-react";
 
 import { MarcoAplicacion, type ElementoMenu } from "@/componentes/MarcoAplicacion";
@@ -35,8 +37,20 @@ function DisposicionAdmin() {
       exacto: false,
       contador: 0,
     },
-    { to: "/admin/horarios", etiqueta: "Horarios", icono: Clock, exacto: false, contador: 0 },
-    { to: "/admin/productos", etiqueta: "Productos", icono: Package, exacto: false, contador: 0 },
+    {
+      to: "/admin/horarios",
+      etiqueta: "Horarios",
+      icono: Clock,
+      exacto: false,
+      contador: 0,
+    },
+    {
+      to: "/admin/productos",
+      etiqueta: "Productos",
+      icono: Package,
+      exacto: false,
+      contador: 0,
+    },
     {
       to: "/admin/inventario",
       etiqueta: "Inventario",
@@ -51,7 +65,20 @@ function DisposicionAdmin() {
       exacto: false,
       contador: calcularEstadisticas(datos).pagosPorRevisar,
     },
-    { to: "/admin/reportes", etiqueta: "Reportes", icono: BarChart3, exacto: false, contador: 0 },
+    {
+      to: "/admin/reportes",
+      etiqueta: "Reportes",
+      icono: BarChart3,
+      exacto: false,
+      contador: 0,
+    },
+    {
+      to: "/admin/usuarios",
+      etiqueta: "Usuarios",
+      icono: Users,
+      exacto: false,
+      contador: 0,
+    },
     // Permite consultar las actividades realizadas en el sistema.
     {
       to: "/admin/auditoria",
@@ -63,7 +90,11 @@ function DisposicionAdmin() {
   ];
 
   return (
-    <MarcoAplicacion rol="admin" etiquetaRol="Administrador" elementos={elementos}>
+    <MarcoAplicacion
+      rol="admin"
+      etiquetaRol="Administrador"
+      elementos={elementos}
+    >
       <Outlet />
     </MarcoAplicacion>
   );

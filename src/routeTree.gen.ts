@@ -29,6 +29,7 @@ import { Route as AdminPagosRouteImport } from './routes/admin.pagos'
 import { Route as AdminProductosRouteImport } from './routes/admin.productos'
 import { Route as AdminReportesRouteImport } from './routes/admin.reportes'
 import { Route as AdminReservasRouteImport } from './routes/admin.reservas'
+import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
 import { Route as OperadorIndexRouteImport } from './routes/operador.index'
 import { Route as OperadorHorariosRouteImport } from './routes/operador.horarios'
 import { Route as OperadorInventarioRouteImport } from './routes/operador.inventario'
@@ -136,6 +137,11 @@ const AdminReservasRoute = AdminReservasRouteImport.update({
   path: '/reservas',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => AdminRoute,
+} as any)
 const OperadorIndexRoute = OperadorIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/admin/productos': typeof AdminProductosRoute
   '/admin/reportes': typeof AdminReportesRoute
   '/admin/reservas': typeof AdminReservasRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
   '/operador/horarios': typeof OperadorHorariosRoute
   '/operador/inventario': typeof OperadorInventarioRoute
   '/operador/pagos': typeof OperadorPagosRoute
@@ -217,6 +224,7 @@ export interface FileRoutesByTo {
   '/admin/productos': typeof AdminProductosRoute
   '/admin/reportes': typeof AdminReportesRoute
   '/admin/reservas': typeof AdminReservasRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
   '/operador/horarios': typeof OperadorHorariosRoute
   '/operador/inventario': typeof OperadorInventarioRoute
   '/operador/pagos': typeof OperadorPagosRoute
@@ -247,6 +255,7 @@ export interface FileRoutesById {
   '/admin/productos': typeof AdminProductosRoute
   '/admin/reportes': typeof AdminReportesRoute
   '/admin/reservas': typeof AdminReservasRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
   '/operador/horarios': typeof OperadorHorariosRoute
   '/operador/inventario': typeof OperadorInventarioRoute
   '/operador/pagos': typeof OperadorPagosRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/admin/productos'
     | '/admin/reportes'
     | '/admin/reservas'
+    | '/admin/usuarios'
     | '/operador/horarios'
     | '/operador/inventario'
     | '/operador/pagos'
@@ -303,6 +313,7 @@ export interface FileRouteTypes {
     | '/admin/productos'
     | '/admin/reportes'
     | '/admin/reservas'
+    | '/admin/usuarios'
     | '/operador/horarios'
     | '/operador/inventario'
     | '/operador/pagos'
@@ -332,6 +343,7 @@ export interface FileRouteTypes {
     | '/admin/productos'
     | '/admin/reportes'
     | '/admin/reservas'
+    | '/admin/usuarios'
     | '/operador/horarios'
     | '/operador/inventario'
     | '/operador/pagos'
@@ -491,6 +503,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminReservasRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/usuarios': {
+      id: '/admin/usuarios'
+      path: '/usuarios'
+      fullPath: '/admin/usuarios'
+      preLoaderRoute: typeof AdminUsuariosRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/operador/': {
       id: '/operador/'
       path: '/'
@@ -578,6 +597,7 @@ interface AdminRouteChildren {
   AdminProductosRoute: typeof AdminProductosRoute
   AdminReportesRoute: typeof AdminReportesRoute
   AdminReservasRoute: typeof AdminReservasRoute
+  AdminUsuariosRoute: typeof AdminUsuariosRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -589,6 +609,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminProductosRoute: AdminProductosRoute,
   AdminReportesRoute: AdminReportesRoute,
   AdminReservasRoute: AdminReservasRoute,
+  AdminUsuariosRoute: AdminUsuariosRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
