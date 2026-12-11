@@ -7,6 +7,7 @@ import { useAccion, useDatos, useUsuarioActual } from "@/contexto/DatosContexto"
 import { cabecera } from "@/lib/cabecera";
 import { formatearMoneda } from "@/lib/formato";
 import { calcularCarrito, cambiarCantidad, crearPedido, quitarDelCarrito } from "@/servicios/tienda";
+import { registrarAuditoria } from "@/servicios/auditoria";
 
 export const Route = createFileRoute("/_cliente/carrito")({
   head: () => cabecera("Carrito", "Revisa tu compra antes de pagar."),
@@ -23,7 +24,32 @@ function PantallaCarrito() {
 
   // Crea el pedido, descuenta el inventario y lleva al cliente a la pantalla de pago.
   function continuarAlPago() {
-    const resultado = accion((d) => crearPedido(d, usuario.id, new Date()), "Pedido registrado.");
+    const resultado = accion(
+      (d) => {
+        // Creamos el pedido mediante el servicio existente.
+        const resultadoPedido = crearPedido(d, usuario.id, new Date());
+
+        if (!resultadoPedido.ok) return resultadoPedido;
+
+        const pedido = resultadoPedido.valor.pedido;
+
+        // Registramos la creación de la compra en la auditoría.
+        const datosAuditados = registrarAuditoria(resultadoPedido.datos, {
+          usuarioId: usuario.id,
+          nombreUsuario: usuario.nombre,
+          accion: "crear",
+          modulo: "Ventas",
+          descripcion: `Registró el pedido ${pedido.id} por un total de $${pedido.total.toFixed(2)}.`,
+        });
+
+        return {
+          ...resultadoPedido,
+          datos: datosAuditados,
+        };
+      },
+      "Pedido registrado.",
+    );
+
     if (resultado.ok) {
       void navegar({ to: "/pagar/$pagoId", params: { pagoId: resultado.valor.pago.id } });
     }

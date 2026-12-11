@@ -18,6 +18,8 @@ import { useAccion, useDatos } from "@/contexto/DatosContexto";
 import { cabecera } from "@/lib/cabecera";
 import { formatearFecha, formatearMoneda, rangoHora } from "@/lib/formato";
 import { cambiarEstadoReserva } from "@/servicios/reservas";
+// Servicio encargado de registrar las actividades del administrador.
+import { registrarAuditoria } from "@/servicios/auditoria";
 import type { EstadoReserva } from "@/tipos";
 
 export const Route = createFileRoute("/admin/reservas")({
@@ -32,7 +34,8 @@ const ESTADOS: EstadoReserva[] = ["pendiente", "confirmada", "completada", "canc
 
 // Filtra las reservas y permite cambiar su estado o revisar su pago relacionado.
 function ReservasAdmin() {
-  const { datos } = useDatos();
+  // Obtenemos los datos y el usuario que realiza la operación.
+  const { datos, usuario } = useDatos();
   const accion = useAccion();
   const [busqueda, setBusqueda] = useState("");
   const [fecha, setFecha] = useState("");
@@ -117,14 +120,45 @@ function ReservasAdmin() {
                       id={`estado-${r.id}`}
                       etiqueta="Cambiar estado"
                       value={r.estado}
+
                       onChange={(e) => {
                         const siguiente = ESTADOS.find((s) => s === e.target.value);
-                        if (siguiente)
-                          accion(
-                            (d) => cambiarEstadoReserva(d, r.id, siguiente),
-                            "Estado actualizado.",
-                          );
+
+                        if (siguiente) {
+                          accion((d) => {
+                            // Guardamos el estado anterior para identificar el cambio.
+                            const reservaAnterior = d.reservas.find((reserva) => reserva.id === r.id);
+
+                            // Ejecutamos el cambio de estado con las validaciones existentes.
+                            const resultado = cambiarEstadoReserva(d, r.id, siguiente);
+
+                            // Si no se realizó el cambio, no registramos una actividad.
+                            if (!resultado.ok || !reservaAnterior || reservaAnterior.estado === siguiente) {
+                              return resultado;
+                            }
+
+                            // Identificamos la acción realizada sobre la reserva.
+                            const accionAuditoria =
+                              siguiente === "cancelada" ? "cancelar" : "editar";
+
+                            // Registramos el usuario responsable y el cambio realizado.
+                            const datosAuditados = registrarAuditoria(resultado.datos, {
+                              usuarioId: usuario?.id ?? "desconocido",
+                              nombreUsuario: usuario?.nombre ?? "Usuario desconocido",
+                              accion: accionAuditoria,
+                              modulo: "Reservas",
+                              descripcion: `Cambió el estado de la reserva de "${reservaAnterior.estado}" a "${siguiente}".`,
+                            });
+
+                            // Conservamos las notificaciones y agregamos el registro de auditoría.
+                            return {
+                              ...resultado,
+                              datos: datosAuditados,
+                            };
+                          }, "Estado actualizado.");
+                        }
                       }}
+
                     >
                       {ESTADOS.map((s) => (
                         <option key={s} value={s}>

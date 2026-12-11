@@ -354,6 +354,7 @@ export function crearDatosIniciales(ahora: Date): Datos {
   return {
     version: VERSION_DATOS,
     usuarios,
+    auditoria: [],
     canchas,
     horarios,
     // Ejemplo de horarios no disponibles: mantenimiento de la cancha techada mañana.

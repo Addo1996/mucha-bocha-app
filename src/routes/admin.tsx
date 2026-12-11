@@ -7,6 +7,7 @@ import {
   Boxes,
   Wallet,
   BarChart3,
+  ClipboardList,
 } from "lucide-react";
 
 import { MarcoAplicacion, type ElementoMenu } from "@/componentes/MarcoAplicacion";
@@ -51,6 +52,14 @@ function DisposicionAdmin() {
       contador: calcularEstadisticas(datos).pagosPorRevisar,
     },
     { to: "/admin/reportes", etiqueta: "Reportes", icono: BarChart3, exacto: false, contador: 0 },
+    // Permite consultar las actividades realizadas en el sistema.
+    {
+      to: "/admin/auditoria",
+      etiqueta: "Auditoría",
+      icono: ClipboardList,
+      exacto: false,
+      contador: 0,
+    },
   ];
 
   return (

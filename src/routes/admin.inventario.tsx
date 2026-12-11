@@ -8,6 +8,8 @@ import { cabecera } from "@/lib/cabecera";
 import { formatearFechaHora } from "@/lib/formato";
 import { ajustarStock, tieneStockBajo } from "@/servicios/tienda";
 import { actualizarConfiguracion } from "@/servicios/pagos";
+// Servicio encargado de registrar las actividades del inventario.
+import { registrarAuditoria } from "@/servicios/auditoria";
 
 export const Route = createFileRoute("/admin/inventario")({
   head: () =>
@@ -20,7 +22,7 @@ export const Route = createFileRoute("/admin/inventario")({
 
 // Ajustes explícitos de existencias y alertas según el mínimo editable; las ventas descuentan automáticamente.
 function InventarioAdmin() {
-  const { datos } = useDatos();
+  const { datos, usuario } = useDatos();
   const accion = useAccion();
   const bajos = datos.productos.filter((p) => tieneStockBajo(p, datos.configuracion.stockMinimo));
   return (
@@ -73,7 +75,30 @@ function InventarioAdmin() {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
                 accion(
-                  (d) => ajustarStock(d, p.id, Number(f.get("stock"))),
+                  (d) => {
+                    // Guardamos la cantidad anterior antes de realizar el ajuste.
+                    const stockAnterior = d.productos.find((producto) => producto.id === p.id)?.stock ?? 0;
+                    const stockNuevo = Number(f.get("stock"));
+
+                    // Ejecutamos el ajuste mediante el servicio existente.
+                    const resultado = ajustarStock(d, p.id, stockNuevo);
+
+                    if (!resultado.ok || stockAnterior === stockNuevo) return resultado;
+
+                    // Registramos quién realizó el ajuste y los cambios efectuados.
+                    const datosAuditados = registrarAuditoria(resultado.datos, {
+                      usuarioId: usuario?.id ?? "desconocido",
+                      nombreUsuario: usuario?.nombre ?? "Usuario desconocido",
+                      accion: "ajustar_stock",
+                      modulo: "Inventario",
+                      descripcion: `Ajustó el stock de ${p.nombre}: de ${stockAnterior} a ${stockNuevo} unidades.`,
+                    });
+
+                    return {
+                      ...resultado,
+                      datos: datosAuditados,
+                    };
+                  },
                   "Inventario actualizado.",
                 );
               }}

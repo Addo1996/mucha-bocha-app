@@ -20,6 +20,8 @@ import { IMAGENES } from "@/datos/imagenes";
 import { cabecera } from "@/lib/cabecera";
 import { formatearMoneda } from "@/lib/formato";
 import { guardarProducto, eliminarProducto, type EntradaProducto } from "@/servicios/tienda";
+// Servicio encargado de guardar las actividades realizadas en el sistema.
+import { registrarAuditoria } from "@/servicios/auditoria";
 import type { Producto } from "@/tipos";
 import { comprimirImagen } from "@/lib/imagenes";
 
@@ -44,7 +46,7 @@ const NUEVO: EntradaProducto = {
 
 // El catálogo se comparte con la tienda del cliente; el historial de compras se conserva al eliminar.
 function ProductosAdmin() {
-  const { datos } = useDatos();
+  const { datos, usuario } = useDatos();
   const accion = useAccion();
   const [busqueda, setBusqueda] = useState("");
   const [entrada, setEntrada] = useState<EntradaProducto | null>(null);
@@ -53,12 +55,40 @@ function ProductosAdmin() {
   const productos = datos.productos.filter((p) =>
     p.nombre.toLowerCase().includes(busqueda.toLowerCase()),
   );
+
   function guardar(e: FormEvent) {
     e.preventDefault();
     if (!entrada) return;
-    const r = accion((d) => guardarProducto(d, entrada), "Producto guardado.");
+
+    const r = accion((d) => {
+      // Primero ejecutamos la operación normal de guardar el producto.
+      const resultado = guardarProducto(d, entrada);
+
+      // Si la validación falla, no registramos ninguna actividad.
+      if (!resultado.ok) return resultado;
+
+      // Identificamos si se está creando un producto o editando uno existente.
+      const esNuevo = entrada.id === null;
+
+      // Registramos la actividad del usuario responsable.
+      const datosAuditados = registrarAuditoria(resultado.datos, {
+        usuarioId: usuario?.id ?? "desconocido",
+        nombreUsuario: usuario?.nombre ?? "Usuario desconocido",
+        accion: esNuevo ? "crear" : "editar",
+        modulo: "Productos",
+        descripcion: `${esNuevo ? "Creó" : "Editó"} el producto "${resultado.valor.nombre}".`,
+      });
+
+      // Devolvemos los datos del producto junto con el nuevo registro de auditoría.
+      return {
+        ...resultado,
+        datos: datosAuditados,
+      };
+    }, "Producto guardado.");
+
     if (r.ok) setEntrada(null);
   }
+
   return (
     <div>
       <EncabezadoPagina
@@ -294,11 +324,36 @@ function ProductosAdmin() {
             </Button>
             <Button
               variant="destructive"
+
               onClick={() => {
                 if (!borrar) return;
-                const r = accion((d) => eliminarProducto(d, borrar.id), "Producto eliminado.");
+
+                const r = accion((d) => {
+                  // Primero eliminamos el producto mediante el servicio existente.
+                  const resultado = eliminarProducto(d, borrar.id);
+
+                  // Si la eliminación falla, no registramos la actividad.
+                  if (!resultado.ok) return resultado;
+
+                  // Registramos quién eliminó el producto y cuál fue.
+                  const datosAuditados = registrarAuditoria(resultado.datos, {
+                    usuarioId: usuario?.id ?? "desconocido",
+                    nombreUsuario: usuario?.nombre ?? "Usuario desconocido",
+                    accion: "eliminar",
+                    modulo: "Productos",
+                    descripcion: `Eliminó el producto "${borrar.nombre}".`,
+                  });
+
+                  // Guardamos la eliminación junto con su registro de auditoría.
+                  return {
+                    ...resultado,
+                    datos: datosAuditados,
+                  };
+                }, "Producto eliminado.");
+
                 if (r.ok) setBorrar(null);
               }}
+
             >
               <Trash2 />
               Eliminar producto

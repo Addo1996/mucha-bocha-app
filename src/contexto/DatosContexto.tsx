@@ -28,6 +28,7 @@ import type { Datos, Usuario } from "@/tipos";
 const DATOS_VACIOS: Datos = {
   version: VERSION_DATOS,
   usuarios: [],
+  auditoria: [],
   canchas: [],
   horarios: [],
   bloqueos: [],
@@ -79,7 +80,12 @@ export function ProveedorDatos({ children }: { children: ReactNode }) {
   useEffect(() => {
     const ahora = new Date();
     const guardados = leerDatos() ?? crearDatosIniciales(ahora);
-    const actualizados = mantenimiento(guardados, ahora);
+    const datosConAuditoria: Datos = {
+      ...guardados,
+      auditoria: guardados.auditoria ?? [],
+    };
+
+    const actualizados = mantenimiento(datosConAuditoria, ahora);
     guardarDatos(actualizados);
     aplicar(actualizados);
     setUsuarioId(leerSesion());

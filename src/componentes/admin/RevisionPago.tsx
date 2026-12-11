@@ -5,11 +5,14 @@ import { InsigniaEstado } from "@/componentes/InsigniaEstado";
 import { useAccion, useDatos } from "@/contexto/DatosContexto";
 import { formatearFecha, formatearMoneda, rangoHora } from "@/lib/formato";
 import { estadoVisiblePago, revisarPago } from "@/servicios/pagos";
+// Servicio encargado de registrar las decisiones sobre los pagos.
+import { registrarAuditoria } from "@/servicios/auditoria";
 import type { Pago } from "@/tipos";
 
 // Revisión compartida de pagos: muestra el comprobante y actualiza reserva o compra al decidir.
 export function RevisionPago({ pago }: { pago: Pago }) {
-  const { datos } = useDatos();
+  // Obtenemos los datos y el usuario que revisa el pago.
+  const { datos, usuario } = useDatos();
   const accion = useAccion();
   const cliente = datos.usuarios.find((u) => u.id === pago.usuarioId);
   const reserva = datos.reservas.find((r) => r.id === pago.referenciaId);
@@ -78,7 +81,26 @@ export function RevisionPago({ pago }: { pago: Pago }) {
           <Button
             disabled={pago.metodo === null}
             onClick={() =>
-              accion((d) => revisarPago(d, pago.id, true, new Date()), "Pago aprobado.")
+              accion((d) => {
+                // Ejecutamos la aprobación mediante el servicio existente.
+                const resultado = revisarPago(d, pago.id, true, new Date());
+
+                if (!resultado.ok) return resultado;
+
+                // Registramos quién aprobó el pago.
+                const datosAuditados = registrarAuditoria(resultado.datos, {
+                  usuarioId: usuario?.id ?? "desconocido",
+                  nombreUsuario: usuario?.nombre ?? "Usuario desconocido",
+                  accion: "aprobar",
+                  modulo: "Pagos",
+                  descripcion: `Aprobó el pago ${pago.referencia} por $${pago.monto.toFixed(2)}.`,
+                });
+
+                return {
+                  ...resultado,
+                  datos: datosAuditados,
+                };
+              }, "Pago aprobado.")
             }
           >
             <Check />
@@ -87,7 +109,26 @@ export function RevisionPago({ pago }: { pago: Pago }) {
           <Button
             variant="destructive"
             onClick={() =>
-              accion((d) => revisarPago(d, pago.id, false, new Date()), "Pago rechazado.")
+              accion((d) => {
+                // Ejecutamos el rechazo mediante el servicio existente.
+                const resultado = revisarPago(d, pago.id, false, new Date());
+
+                if (!resultado.ok) return resultado;
+
+                // Registramos el rechazo del pago.
+                const datosAuditados = registrarAuditoria(resultado.datos, {
+                  usuarioId: usuario?.id ?? "desconocido",
+                  nombreUsuario: usuario?.nombre ?? "Usuario desconocido",
+                  accion: "rechazar",
+                  modulo: "Pagos",
+                  descripcion: `Rechazó el pago ${pago.referencia} por $${pago.monto.toFixed(2)}.`,
+                });
+
+                return {
+                  ...resultado,
+                  datos: datosAuditados,
+                };
+              }, "Pago rechazado.")
             }
           >
             <X />

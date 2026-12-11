@@ -13,6 +13,7 @@ import { formatearMoneda } from "@/lib/formato";
 import { comprimirImagen } from "@/lib/imagenes";
 import { cn } from "@/lib/utils";
 import { enviarComprobante, estadoVisiblePago } from "@/servicios/pagos";
+import { registrarAuditoria } from "@/servicios/auditoria";
 import type { MetodoPago } from "@/tipos";
 
 export const Route = createFileRoute("/_cliente/pagar/$pagoId")({
@@ -61,8 +62,37 @@ function PantallaPagar() {
 
   function enviar() {
     if (!pago) return;
+
     accion(
-      (d) => enviarComprobante(d, pago.id, { metodo, comprobante, comprobanteNombre: nombreArchivo }, new Date()),
+      (d) => {
+        // Enviamos el comprobante mediante el servicio existente.
+        const resultadoPago = enviarComprobante(
+          d,
+          pago.id,
+          {
+            metodo,
+            comprobante,
+            comprobanteNombre: nombreArchivo,
+          },
+          new Date(),
+        );
+
+        if (!resultadoPago.ok) return resultadoPago;
+
+        // Registramos el envío del comprobante en la auditoría.
+        const datosAuditados = registrarAuditoria(resultadoPago.datos, {
+          usuarioId: usuario.id,
+          nombreUsuario: usuario.nombre,
+          accion: "crear",
+          modulo: "Pagos",
+          descripcion: `Envió el comprobante del pago ${pago.referencia} por $${pago.monto.toFixed(2)} mediante ${metodo}.`,
+        });
+
+        return {
+          ...resultadoPago,
+          datos: datosAuditados,
+        };
+      },
       "Pago enviado. El administrador lo revisará.",
     );
   }

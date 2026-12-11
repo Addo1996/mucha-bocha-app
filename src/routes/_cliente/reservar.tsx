@@ -3,6 +3,7 @@ import { CheckCircle2 } from "lucide-react";
 import { useState } from "react";
 import { es } from "react-day-picker/locale";
 
+
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -27,6 +28,8 @@ import {
 import { cn } from "@/lib/utils";
 import { crearReserva, estadoHorario, type EstadoHorario } from "@/servicios/reservas";
 import type { Pago, Reserva } from "@/tipos";
+// Servicio encargado de registrar las actividades del sistema.
+import { registrarAuditoria } from "@/servicios/auditoria";
 
 export const Route = createFileRoute("/_cliente/reservar")({
   head: () => cabecera("Reservar cancha", "Elige cancha, fecha y horario para tu partido."),
@@ -62,11 +65,41 @@ function PantallaReservar() {
   const horaElegida =
     hora && estadoHorario(datos, canchaId, fecha, hora, ahora) === "disponible" ? hora : null;
 
+
   function confirmar() {
     if (!horaElegida) return;
-    const resultado = accion((d) =>
-      crearReserva(d, { usuarioId: usuario.id, canchaId, fecha, hora: horaElegida }, new Date()),
-    );
+
+    const resultado = accion((d) => {
+      // Primero creamos la reserva con las validaciones existentes.
+      const creada = crearReserva(
+        d,
+        { usuarioId: usuario.id, canchaId, fecha, hora: horaElegida },
+        new Date(),
+      );
+
+      // Si la reserva falla, no registramos ninguna actividad.
+      if (!creada.ok) return creada;
+
+      // Identificamos la cancha seleccionada.
+      const canchaNombre =
+        d.canchas.find((c) => c.id === canchaId)?.nombre ?? "Cancha";
+
+      // Registramos la actividad del usuario.
+      const datosAuditados = registrarAuditoria(creada.datos, {
+        usuarioId: usuario.id,
+        nombreUsuario: usuario.nombre,
+        accion: "crear",
+        modulo: "Reservas",
+        descripcion: `Registró una reserva en ${canchaNombre} para el ${fecha} a las ${horaElegida}.`,
+      });
+
+      // Conservamos el resultado de la reserva y agregamos la auditoría.
+      return {
+        ...creada,
+        datos: datosAuditados,
+      };
+    });
+
     if (resultado.ok) {
       setConfirmada(resultado.valor);
       setHora(null);

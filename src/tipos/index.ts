@@ -15,6 +15,31 @@ export interface Usuario {
   rol: Rol;
 }
 
+
+// Acciones que pueden quedar registradas en el módulo de auditoría.
+export type TipoAccionAuditoria =
+  | "inicio_sesion"
+  | "cierre_sesion"
+  | "crear"
+  | "editar"
+  | "eliminar"
+  | "cancelar"
+  | "ajustar_stock"
+  | "aprobar"
+  | "rechazar";
+
+// Información de cada actividad realizada dentro del sistema.
+export interface RegistroAuditoria {
+  id: string;
+  usuarioId: string;
+  nombreUsuario: string;
+  accion: TipoAccionAuditoria;
+  modulo: string;
+  descripcion: string;
+  fecha: string;
+}
+
+
 export interface Cancha {
   id: string;
   nombre: string;
@@ -151,6 +176,7 @@ export interface Configuracion {
 export interface Datos {
   version: number;
   usuarios: Usuario[];
+  auditoria: RegistroAuditoria[];
   canchas: Cancha[];
   horarios: Horario[];
   bloqueos: Bloqueo[];
