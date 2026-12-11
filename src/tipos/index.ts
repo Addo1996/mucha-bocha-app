@@ -2,7 +2,7 @@
 // Este archivo no depende de React ni del navegador, por lo que puede
 // reutilizarse sin cambios en una futura app con React Native y Expo.
 
-export type Rol = "cliente" | "admin";
+export type Rol = "cliente" | "admin" | "operador";
 
 export interface Usuario {
   id: string;
