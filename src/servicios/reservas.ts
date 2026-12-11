@@ -109,6 +109,83 @@ export function crearReserva(
   return exito(actualizado, { reserva, pago });
 }
 
+
+// Modifica la fecha y el horario de una reserva existente.
+export function modificarReserva(
+  datos: Datos,
+  reservaId: string,
+  entrada: { fecha: string; hora: string },
+  ahora: Date = new Date(),
+): Resultado {
+  const reserva = datos.reservas.find((r) => r.id === reservaId);
+
+  if (!reserva) return fallo("La reserva no existe.");
+
+  if (reserva.estado === "cancelada" || reserva.estado === "completada") {
+    return fallo("No se puede modificar una reserva cancelada o completada.");
+  }
+
+  if (!entrada.fecha || !entrada.hora) {
+    return fallo("Selecciona una fecha y un horario.");
+  }
+
+  const horario = datos.horarios.find((h) => h.hora === entrada.hora);
+
+  if (!horario || !horario.activo) {
+    return fallo("Ese horario no está disponible.");
+  }
+
+  if (inicioDe(entrada.fecha, entrada.hora) <= ahora) {
+    return fallo("No puedes seleccionar una fecha u hora que ya pasó.");
+  }
+
+  const bloqueado = datos.bloqueos.some(
+    (b) =>
+      b.canchaId === reserva.canchaId &&
+      b.fecha === entrada.fecha &&
+      b.hora === entrada.hora,
+  );
+
+  if (bloqueado) return fallo("Ese horario está bloqueado.");
+
+  const ocupado = datos.reservas.some(
+    (r) =>
+      r.id !== reserva.id &&
+      r.canchaId === reserva.canchaId &&
+      r.fecha === entrada.fecha &&
+      r.hora === entrada.hora &&
+      ocupaHorario(r),
+  );
+
+  if (ocupado) {
+    return fallo("Ese horario ya está reservado. Elige otro.");
+  }
+
+  const actualizado: Datos = {
+    ...datos,
+    reservas: datos.reservas.map((r) =>
+      r.id === reservaId
+        ? { ...r, fecha: entrada.fecha, hora: entrada.hora }
+        : r,
+    ),
+  };
+
+  const cancha = datos.canchas.find((c) => c.id === reserva.canchaId);
+
+  return exito(
+    conNotificacion(
+      actualizado,
+      reserva.usuarioId,
+      "reserva",
+      "Reserva modificada",
+      `Tu reserva en ${cancha?.nombre ?? "la cancha"} fue modificada para el ${formatearFecha(entrada.fecha)} (${rangoHora(entrada.hora)}).`,
+      ahora,
+    ),
+    null,
+  );
+}
+
+
 const NOMBRE_ESTADO: Record<EstadoReserva, string> = {
   pendiente: "pendiente",
   confirmada: "confirmada",
@@ -175,8 +252,8 @@ export function alternarBloqueo(
   );
   const bloqueos = existe
     ? datos.bloqueos.filter(
-        (b) => !(b.canchaId === canchaId && b.fecha === fecha && b.hora === hora),
-      )
+      (b) => !(b.canchaId === canchaId && b.fecha === fecha && b.hora === hora),
+    )
     : [...datos.bloqueos, { canchaId, fecha, hora }];
   return exito({ ...datos, bloqueos }, null);
 }

@@ -112,8 +112,18 @@ export function MarcoAplicacion({
 
   useEffect(() => {
     if (!listo) return;
-    if (!usuario) void navegar({ to: "/" });
-    else if (usuario.rol !== rol) void navegar({ to: usuario.rol === "admin" ? "/admin" : "/inicio" });
+
+    if (!usuario) {
+      void navegar({ to: "/" });
+    } else if (usuario.rol !== rol) {
+      if (usuario.rol === "admin") {
+        void navegar({ to: "/admin" });
+      } else if (usuario.rol === "operador") {
+        void navegar({ to: "/operador" });
+      } else {
+        void navegar({ to: "/inicio" });
+      }
+    }
   }, [listo, usuario, rol, navegar]);
 
   if (!listo || !usuario || usuario.rol !== rol) return <PantallaCarga />;

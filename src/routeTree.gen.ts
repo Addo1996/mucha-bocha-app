@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ClienteRouteImport } from './routes/_cliente'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as OperadorRouteImport } from './routes/operador'
 import { Route as ClienteCarritoRouteImport } from './routes/_cliente/carrito'
 import { Route as ClienteInicioRouteImport } from './routes/_cliente/inicio'
 import { Route as ClienteNotificacionesRouteImport } from './routes/_cliente/notificaciones'
@@ -28,6 +29,12 @@ import { Route as AdminPagosRouteImport } from './routes/admin.pagos'
 import { Route as AdminProductosRouteImport } from './routes/admin.productos'
 import { Route as AdminReportesRouteImport } from './routes/admin.reportes'
 import { Route as AdminReservasRouteImport } from './routes/admin.reservas'
+import { Route as OperadorIndexRouteImport } from './routes/operador.index'
+import { Route as OperadorHorariosRouteImport } from './routes/operador.horarios'
+import { Route as OperadorInventarioRouteImport } from './routes/operador.inventario'
+import { Route as OperadorPagosRouteImport } from './routes/operador.pagos'
+import { Route as OperadorProductosRouteImport } from './routes/operador.productos'
+import { Route as OperadorReservasRouteImport } from './routes/operador.reservas'
 import { Route as ClientePagarPagoIdRouteImport } from './routes/_cliente/pagar.$pagoId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -42,6 +49,11 @@ const ClienteRoute = ClienteRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OperadorRoute = OperadorRouteImport.update({
+  id: '/operador',
+  path: '/operador',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ClienteCarritoRoute = ClienteCarritoRouteImport.update({
@@ -124,6 +136,36 @@ const AdminReservasRoute = AdminReservasRouteImport.update({
   path: '/reservas',
   getParentRoute: () => AdminRoute,
 } as any)
+const OperadorIndexRoute = OperadorIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OperadorRoute,
+} as any)
+const OperadorHorariosRoute = OperadorHorariosRouteImport.update({
+  id: '/horarios',
+  path: '/horarios',
+  getParentRoute: () => OperadorRoute,
+} as any)
+const OperadorInventarioRoute = OperadorInventarioRouteImport.update({
+  id: '/inventario',
+  path: '/inventario',
+  getParentRoute: () => OperadorRoute,
+} as any)
+const OperadorPagosRoute = OperadorPagosRouteImport.update({
+  id: '/pagos',
+  path: '/pagos',
+  getParentRoute: () => OperadorRoute,
+} as any)
+const OperadorProductosRoute = OperadorProductosRouteImport.update({
+  id: '/productos',
+  path: '/productos',
+  getParentRoute: () => OperadorRoute,
+} as any)
+const OperadorReservasRoute = OperadorReservasRouteImport.update({
+  id: '/reservas',
+  path: '/reservas',
+  getParentRoute: () => OperadorRoute,
+} as any)
 const ClientePagarPagoIdRoute = ClientePagarPagoIdRouteImport.update({
   id: '/pagar/$pagoId',
   path: '/pagar/$pagoId',
@@ -133,6 +175,7 @@ const ClientePagarPagoIdRoute = ClientePagarPagoIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/operador': typeof OperadorRouteWithChildren
   '/carrito': typeof ClienteCarritoRoute
   '/inicio': typeof ClienteInicioRoute
   '/notificaciones': typeof ClienteNotificacionesRoute
@@ -148,7 +191,13 @@ export interface FileRoutesByFullPath {
   '/admin/productos': typeof AdminProductosRoute
   '/admin/reportes': typeof AdminReportesRoute
   '/admin/reservas': typeof AdminReservasRoute
+  '/operador/horarios': typeof OperadorHorariosRoute
+  '/operador/inventario': typeof OperadorInventarioRoute
+  '/operador/pagos': typeof OperadorPagosRoute
+  '/operador/productos': typeof OperadorProductosRoute
+  '/operador/reservas': typeof OperadorReservasRoute
   '/admin/': typeof AdminIndexRoute
+  '/operador/': typeof OperadorIndexRoute
   '/pagar/$pagoId': typeof ClientePagarPagoIdRoute
 }
 export interface FileRoutesByTo {
@@ -168,7 +217,13 @@ export interface FileRoutesByTo {
   '/admin/productos': typeof AdminProductosRoute
   '/admin/reportes': typeof AdminReportesRoute
   '/admin/reservas': typeof AdminReservasRoute
+  '/operador/horarios': typeof OperadorHorariosRoute
+  '/operador/inventario': typeof OperadorInventarioRoute
+  '/operador/pagos': typeof OperadorPagosRoute
+  '/operador/productos': typeof OperadorProductosRoute
+  '/operador/reservas': typeof OperadorReservasRoute
   '/admin': typeof AdminIndexRoute
+  '/operador': typeof OperadorIndexRoute
   '/pagar/$pagoId': typeof ClientePagarPagoIdRoute
 }
 export interface FileRoutesById {
@@ -176,6 +231,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_cliente': typeof ClienteRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
+  '/operador': typeof OperadorRouteWithChildren
   '/_cliente/carrito': typeof ClienteCarritoRoute
   '/_cliente/inicio': typeof ClienteInicioRoute
   '/_cliente/notificaciones': typeof ClienteNotificacionesRoute
@@ -191,7 +247,13 @@ export interface FileRoutesById {
   '/admin/productos': typeof AdminProductosRoute
   '/admin/reportes': typeof AdminReportesRoute
   '/admin/reservas': typeof AdminReservasRoute
+  '/operador/horarios': typeof OperadorHorariosRoute
+  '/operador/inventario': typeof OperadorInventarioRoute
+  '/operador/pagos': typeof OperadorPagosRoute
+  '/operador/productos': typeof OperadorProductosRoute
+  '/operador/reservas': typeof OperadorReservasRoute
   '/admin/': typeof AdminIndexRoute
+  '/operador/': typeof OperadorIndexRoute
   '/_cliente/pagar/$pagoId': typeof ClientePagarPagoIdRoute
 }
 export interface FileRouteTypes {
@@ -199,6 +261,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/operador'
     | '/carrito'
     | '/inicio'
     | '/notificaciones'
@@ -214,7 +277,13 @@ export interface FileRouteTypes {
     | '/admin/productos'
     | '/admin/reportes'
     | '/admin/reservas'
+    | '/operador/horarios'
+    | '/operador/inventario'
+    | '/operador/pagos'
+    | '/operador/productos'
+    | '/operador/reservas'
     | '/admin/'
+    | '/operador/'
     | '/pagar/$pagoId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -234,13 +303,20 @@ export interface FileRouteTypes {
     | '/admin/productos'
     | '/admin/reportes'
     | '/admin/reservas'
+    | '/operador/horarios'
+    | '/operador/inventario'
+    | '/operador/pagos'
+    | '/operador/productos'
+    | '/operador/reservas'
     | '/admin'
+    | '/operador'
     | '/pagar/$pagoId'
   id:
     | '__root__'
     | '/'
     | '/_cliente'
     | '/admin'
+    | '/operador'
     | '/_cliente/carrito'
     | '/_cliente/inicio'
     | '/_cliente/notificaciones'
@@ -256,7 +332,13 @@ export interface FileRouteTypes {
     | '/admin/productos'
     | '/admin/reportes'
     | '/admin/reservas'
+    | '/operador/horarios'
+    | '/operador/inventario'
+    | '/operador/pagos'
+    | '/operador/productos'
+    | '/operador/reservas'
     | '/admin/'
+    | '/operador/'
     | '/_cliente/pagar/$pagoId'
   fileRoutesById: FileRoutesById
 }
@@ -264,6 +346,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ClienteRoute: typeof ClienteRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
+  OperadorRoute: typeof OperadorRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -287,6 +370,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/operador': {
+      id: '/operador'
+      path: '/operador'
+      fullPath: '/operador'
+      preLoaderRoute: typeof OperadorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_cliente/carrito': {
@@ -401,6 +491,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminReservasRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/operador/': {
+      id: '/operador/'
+      path: '/'
+      fullPath: '/operador/'
+      preLoaderRoute: typeof OperadorIndexRouteImport
+      parentRoute: typeof OperadorRoute
+    }
+    '/operador/horarios': {
+      id: '/operador/horarios'
+      path: '/horarios'
+      fullPath: '/operador/horarios'
+      preLoaderRoute: typeof OperadorHorariosRouteImport
+      parentRoute: typeof OperadorRoute
+    }
+    '/operador/inventario': {
+      id: '/operador/inventario'
+      path: '/inventario'
+      fullPath: '/operador/inventario'
+      preLoaderRoute: typeof OperadorInventarioRouteImport
+      parentRoute: typeof OperadorRoute
+    }
+    '/operador/pagos': {
+      id: '/operador/pagos'
+      path: '/pagos'
+      fullPath: '/operador/pagos'
+      preLoaderRoute: typeof OperadorPagosRouteImport
+      parentRoute: typeof OperadorRoute
+    }
+    '/operador/productos': {
+      id: '/operador/productos'
+      path: '/productos'
+      fullPath: '/operador/productos'
+      preLoaderRoute: typeof OperadorProductosRouteImport
+      parentRoute: typeof OperadorRoute
+    }
+    '/operador/reservas': {
+      id: '/operador/reservas'
+      path: '/reservas'
+      fullPath: '/operador/reservas'
+      preLoaderRoute: typeof OperadorReservasRouteImport
+      parentRoute: typeof OperadorRoute
+    }
     '/_cliente/pagar/$pagoId': {
       id: '/_cliente/pagar/$pagoId'
       path: '/pagar/$pagoId'
@@ -462,10 +594,33 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface OperadorRouteChildren {
+  OperadorHorariosRoute: typeof OperadorHorariosRoute
+  OperadorInventarioRoute: typeof OperadorInventarioRoute
+  OperadorPagosRoute: typeof OperadorPagosRoute
+  OperadorProductosRoute: typeof OperadorProductosRoute
+  OperadorReservasRoute: typeof OperadorReservasRoute
+  OperadorIndexRoute: typeof OperadorIndexRoute
+}
+
+const OperadorRouteChildren: OperadorRouteChildren = {
+  OperadorHorariosRoute: OperadorHorariosRoute,
+  OperadorInventarioRoute: OperadorInventarioRoute,
+  OperadorPagosRoute: OperadorPagosRoute,
+  OperadorProductosRoute: OperadorProductosRoute,
+  OperadorReservasRoute: OperadorReservasRoute,
+  OperadorIndexRoute: OperadorIndexRoute,
+}
+
+const OperadorRouteWithChildren = OperadorRoute._addFileChildren(
+  OperadorRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ClienteRoute: ClienteRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
+  OperadorRoute: OperadorRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

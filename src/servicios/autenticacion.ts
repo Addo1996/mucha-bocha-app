@@ -1,6 +1,8 @@
+
 import { generarId } from "@/lib/formato";
 import type { Datos, Usuario } from "@/tipos";
 import { conNotificacion } from "./notificaciones";
+import { registrarAuditoria } from "./auditoria";
 import { exito, fallo, type Resultado } from "./resultado";
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -11,7 +13,6 @@ function normalizar(correo: string): string {
 }
 
 // Comprueba el correo y la contraseña contra los usuarios guardados.
-// Es una autenticación de demostración: en producción la valida el servidor.
 export function iniciarSesion(datos: Datos, correo: string, contrasena: string): Resultado<Usuario> {
   if (!correo.trim() || !contrasena) return fallo("Escribe tu correo y tu contraseña.");
   const usuario = datos.usuarios.find((u) => u.correo === normalizar(correo));
@@ -29,8 +30,7 @@ export interface EntradaRegistro {
   confirmar: string;
 }
 
-// Registra un cliente nuevo. Valida campos completos, formato del correo,
-// teléfono, longitud de la contraseña y que el correo no esté repetido.
+// Registra un cliente nuevo.
 export function registrarUsuario(datos: Datos, entrada: EntradaRegistro): Resultado<Usuario> {
   const nombre = entrada.nombre.trim();
   const correo = normalizar(entrada.correo);
@@ -55,6 +55,7 @@ export function registrarUsuario(datos: Datos, entrada: EntradaRegistro): Result
     contrasena: entrada.contrasena,
     rol: "cliente",
   };
+
   return exito(
     conNotificacion(
       { ...datos, usuarios: [...datos.usuarios, usuario] },
@@ -67,13 +68,69 @@ export function registrarUsuario(datos: Datos, entrada: EntradaRegistro): Result
   );
 }
 
-// Indica si existe una cuenta con ese correo (primer paso de la recuperación).
+// Datos necesarios para crear una cuenta de operador.
+export interface EntradaOperador {
+  nombre: string;
+  correo: string;
+  telefono: string;
+  contrasena: string;
+  confirmar: string;
+}
+
+// El administrador crea una cuenta nueva con permisos de operador.
+export function crearOperador(
+  datos: Datos,
+  entrada: EntradaOperador,
+  administrador: { id: string; nombre: string },
+): Resultado<Usuario> {
+  const nombre = entrada.nombre.trim();
+  const correo = normalizar(entrada.correo);
+  const telefono = entrada.telefono.trim();
+
+  if (nombre.split(/\s+/).length < 2) return fallo("Escribe los nombres y apellidos.");
+  if (!CORREO_VALIDO.test(correo)) return fallo("Escribe un correo electrónico válido.");
+  if (!TELEFONO_VALIDO.test(telefono)) return fallo("Escribe un número de teléfono válido.");
+  if (entrada.contrasena.length < 6) {
+    return fallo("La contraseña debe tener al menos 6 caracteres.");
+  }
+  if (entrada.contrasena !== entrada.confirmar) {
+    return fallo("Las contraseñas no coinciden.");
+  }
+  if (datos.usuarios.some((u) => u.correo === correo)) {
+    return fallo("Ya existe una cuenta con ese correo.");
+  }
+
+  const operador: Usuario = {
+    id: generarId("usu"),
+    nombre,
+    correo,
+    telefono,
+    contrasena: entrada.contrasena,
+    rol: "operador",
+  };
+
+  const datosActualizados: Datos = {
+    ...datos,
+    usuarios: [...datos.usuarios, operador],
+  };
+
+  const datosConAuditoria = registrarAuditoria(datosActualizados, {
+    usuarioId: administrador.id,
+    nombreUsuario: administrador.nombre,
+    accion: "crear",
+    modulo: "Usuarios",
+    descripcion: `El administrador creó la cuenta del operador ${nombre}.`,
+  });
+
+  return exito(datosConAuditoria, operador);
+}
+
+// Indica si existe una cuenta con ese correo.
 export function existeCorreo(datos: Datos, correo: string): boolean {
   return datos.usuarios.some((u) => u.correo === normalizar(correo));
 }
 
-// Recuperación de contraseña simulada: como el prototipo no envía correos,
-// el usuario define la contraseña nueva directamente.
+// Recuperación de contraseña simulada.
 export function restablecerContrasena(
   datos: Datos,
   correo: string,
@@ -84,6 +141,7 @@ export function restablecerContrasena(
   if (!usuario) return fallo("No encontramos una cuenta con ese correo.");
   if (nueva.length < 6) return fallo("La contraseña debe tener al menos 6 caracteres.");
   if (nueva !== confirmar) return fallo("Las contraseñas no coinciden.");
+
   return exito(
     {
       ...datos,
@@ -101,8 +159,10 @@ export function actualizarPerfil(
 ): Resultado {
   const nombre = cambios.nombre.trim();
   const telefono = cambios.telefono.trim();
+
   if (nombre.split(/\s+/).length < 2) return fallo("Escribe tus nombres y apellidos.");
   if (!TELEFONO_VALIDO.test(telefono)) return fallo("Escribe un número de teléfono válido.");
+
   return exito(
     {
       ...datos,

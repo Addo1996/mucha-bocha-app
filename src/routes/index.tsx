@@ -1,3 +1,4 @@
+
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { CalendarCheck, ShieldCheck, ShoppingBag, User } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -17,7 +18,6 @@ import {
   registrarUsuario,
   restablecerContrasena,
 } from "@/servicios/autenticacion";
-import type { Rol } from "@/tipos";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -31,6 +31,7 @@ export const Route = createFileRoute("/")({
 });
 
 type Vista = "ingresar" | "registro" | "recuperar";
+type PerfilDemo = keyof typeof CREDENCIALES_DEMO;
 
 const TITULOS: Record<Vista, { titulo: string; descripcion: string }> = {
   ingresar: {
@@ -53,7 +54,7 @@ function PantallaAcceso() {
   const accion = useAccion();
   const navegar = useNavigate();
   const [vista, setVista] = useState<Vista>("ingresar");
-  const [perfil, setPerfil] = useState<Rol>("cliente");
+  const [perfil, setPerfil] = useState<PerfilDemo>("cliente");
 
   const [correo, setCorreo] = useState("");
   const [contrasena, setContrasena] = useState("");
@@ -64,6 +65,7 @@ function PantallaAcceso() {
     contrasena: "",
     confirmar: "",
   });
+
   // Recuperación en dos pasos: primero se comprueba el correo y luego se define la contraseña.
   const [correoVerificado, setCorreoVerificado] = useState(false);
   const [nueva, setNueva] = useState("");
@@ -71,11 +73,19 @@ function PantallaAcceso() {
 
   // Con una sesión abierta se va directo al panel que corresponde al rol.
   useEffect(() => {
-    if (listo && usuario) void navegar({ to: usuario.rol === "admin" ? "/admin" : "/inicio" });
+    if (!listo || !usuario) return;
+
+    if (usuario.rol === "admin") {
+      void navegar({ to: "/admin" });
+    } else if (usuario.rol === "operador") {
+      void navegar({ to: "/operador" });
+    } else {
+      void navegar({ to: "/inicio" });
+    }
   }, [listo, usuario, navegar]);
 
-  // Al elegir un perfil se rellenan las credenciales de demostración de ese perfil.
-  function elegirPerfil(rol: Rol) {
+  // Al elegir un perfil se rellenan las credenciales de demostración.
+  function elegirPerfil(rol: PerfilDemo) {
     setPerfil(rol);
     const demo = CREDENCIALES_DEMO[rol];
     setCorreo(demo.correo);
@@ -85,6 +95,7 @@ function PantallaAcceso() {
   function alIngresar(evento: FormEvent) {
     evento.preventDefault();
     const resultado = accion((d) => iniciarSesion(d, correo, contrasena));
+
     if (resultado.ok) {
       abrirSesion(resultado.valor.id);
       toast.success(`¡Hola, ${resultado.valor.nombre.split(" ")[0] ?? ""}!`);
@@ -93,21 +104,28 @@ function PantallaAcceso() {
 
   function alRegistrar(evento: FormEvent) {
     evento.preventDefault();
-    const resultado = accion((d) => registrarUsuario(d, registro), "Cuenta creada correctamente.");
+    const resultado = accion(
+      (d) => registrarUsuario(d, registro),
+      "Cuenta creada correctamente.",
+    );
+
     if (resultado.ok) abrirSesion(resultado.valor.id);
   }
 
   function alRecuperar(evento: FormEvent) {
     evento.preventDefault();
+
     if (!correoVerificado) {
       if (existeCorreo(datos, correo)) setCorreoVerificado(true);
       else toast.error("No encontramos una cuenta con ese correo.");
       return;
     }
+
     const resultado = accion(
       (d) => restablecerContrasena(d, correo, nueva, confirmarNueva),
       "Contraseña actualizada. Ya puedes iniciar sesión.",
     );
+
     if (resultado.ok) {
       setContrasena("");
       setNueva("");
@@ -117,7 +135,11 @@ function PantallaAcceso() {
     }
   }
 
-  const perfiles: { rol: Rol; etiqueta: string; icono: typeof User }[] = [
+  const perfiles: {
+    rol: PerfilDemo;
+    etiqueta: string;
+    icono: typeof User;
+  }[] = [
     { rol: "cliente", etiqueta: "Cliente", icono: User },
     { rol: "admin", etiqueta: "Administrador", icono: ShieldCheck },
   ];
@@ -185,6 +207,7 @@ function PantallaAcceso() {
                   ))}
                 </div>
               </div>
+
               <Campo
                 etiqueta="Correo electrónico"
                 id="correo"
@@ -194,6 +217,7 @@ function PantallaAcceso() {
                 onChange={(e) => setCorreo(e.target.value)}
                 placeholder="tu@correo.com"
               />
+
               <Campo
                 etiqueta="Contraseña"
                 id="contrasena"
@@ -202,6 +226,7 @@ function PantallaAcceso() {
                 value={contrasena}
                 onChange={(e) => setContrasena(e.target.value)}
               />
+
               <Button
                 type="submit"
                 size="lg"
@@ -210,6 +235,7 @@ function PantallaAcceso() {
               >
                 Ingresar
               </Button>
+
               <div className="flex flex-wrap justify-between gap-2 text-sm">
                 <button
                   type="button"
@@ -264,6 +290,7 @@ function PantallaAcceso() {
                 value={registro.nombre}
                 onChange={(e) => setRegistro({ ...registro, nombre: e.target.value })}
               />
+
               <Campo
                 etiqueta="Correo electrónico"
                 id="reg-correo"
@@ -272,6 +299,7 @@ function PantallaAcceso() {
                 value={registro.correo}
                 onChange={(e) => setRegistro({ ...registro, correo: e.target.value })}
               />
+
               <Campo
                 etiqueta="Número de teléfono"
                 id="reg-telefono"
@@ -280,6 +308,7 @@ function PantallaAcceso() {
                 value={registro.telefono}
                 onChange={(e) => setRegistro({ ...registro, telefono: e.target.value })}
               />
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <Campo
                   etiqueta="Contraseña"
@@ -289,6 +318,7 @@ function PantallaAcceso() {
                   value={registro.contrasena}
                   onChange={(e) => setRegistro({ ...registro, contrasena: e.target.value })}
                 />
+
                 <Campo
                   etiqueta="Confirmar contraseña"
                   id="reg-confirmar"
@@ -298,6 +328,7 @@ function PantallaAcceso() {
                   onChange={(e) => setRegistro({ ...registro, confirmar: e.target.value })}
                 />
               </div>
+
               <Button
                 type="submit"
                 size="lg"
@@ -306,6 +337,7 @@ function PantallaAcceso() {
               >
                 Registrarme
               </Button>
+
               <button
                 type="button"
                 className="text-sm font-semibold text-accent-foreground hover:underline"
@@ -326,12 +358,14 @@ function PantallaAcceso() {
                 disabled={correoVerificado}
                 onChange={(e) => setCorreo(e.target.value)}
               />
+
               {correoVerificado ? (
                 <>
                   <p className="rounded-xl bg-accent px-3 py-2 text-sm text-accent-foreground">
                     Cuenta encontrada. Como es un prototipo no se envía un correo: define aquí tu
                     nueva contraseña.
                   </p>
+
                   <Campo
                     etiqueta="Nueva contraseña"
                     id="rec-nueva"
@@ -340,6 +374,7 @@ function PantallaAcceso() {
                     value={nueva}
                     onChange={(e) => setNueva(e.target.value)}
                   />
+
                   <Campo
                     etiqueta="Confirmar contraseña"
                     id="rec-confirmar"
@@ -350,6 +385,7 @@ function PantallaAcceso() {
                   />
                 </>
               ) : null}
+
               <Button
                 type="submit"
                 size="lg"
@@ -358,6 +394,7 @@ function PantallaAcceso() {
               >
                 {correoVerificado ? "Guardar contraseña" : "Continuar"}
               </Button>
+
               <button
                 type="button"
                 className="text-sm font-semibold text-accent-foreground hover:underline"
