@@ -1,3 +1,4 @@
+
 // Tipos compartidos por toda la aplicación.
 // Este archivo no depende de React ni del navegador, por lo que puede
 // reutilizarse sin cambios en una futura app con React Native y Expo.
@@ -14,7 +15,6 @@ export interface Usuario {
   contrasena: string;
   rol: Rol;
 }
-
 
 // Acciones que pueden quedar registradas en el módulo de auditoría.
 export type TipoAccionAuditoria =
@@ -39,7 +39,6 @@ export interface RegistroAuditoria {
   fecha: string;
 }
 
-
 export interface Cancha {
   id: string;
   nombre: string;
@@ -63,21 +62,27 @@ export interface Bloqueo {
   hora: string;
 }
 
-export type EstadoReserva = "pendiente" | "confirmada" | "cancelada" | "completada";
+export type EstadoReserva =
+  | "pendiente"
+  | "confirmada"
+  | "cancelada"
+  | "completada";
 
 export interface Reserva {
   id: string;
-  usuarioId: string;
+  usuarioId: string | null;
+  clienteNombre?: string;
+  clienteTelefono?: string;
+  clienteCorreo?: string;
   canchaId: string;
-  fecha: string; // formato yyyy-MM-dd
-  hora: string; // formato HH:mm
+  fecha: string;
+  hora: string;
   precio: number;
   estado: EstadoReserva;
   pagoId: string;
   recordatorioEnviado: boolean;
   creadaEn: string;
 }
-
 
 export interface Producto {
   id: string;
@@ -89,7 +94,6 @@ export interface Producto {
   stock: number;
   imagen: string;
 }
-
 
 export interface ItemCarrito {
   productoId: string;
@@ -116,12 +120,16 @@ export interface Pedido {
 }
 
 export type EstadoPago = "pendiente" | "aprobado" | "rechazado";
-export type MetodoPago = "transferencia" | "qr";
+
+// Métodos de pago disponibles en el sistema.
+// Efectivo se utiliza para pagos presenciales registrados por el operador.
+export type MetodoPago = "transferencia" | "qr" | "efectivo";
+
 export type ConceptoPago = "reserva" | "compra";
 
 export interface Pago {
   id: string;
-  usuarioId: string;
+  usuarioId: string | null;
   concepto: ConceptoPago;
   // Id de la reserva o del pedido que se está pagando.
   referenciaId: string;
